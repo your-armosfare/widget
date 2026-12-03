@@ -68,7 +68,7 @@ object LiveUpdateController {
                             networkCapabilities: NetworkCapabilities
                         ) {
                             val wifiInfo = networkCapabilities.transportInfo as? WifiInfo
-                            val ssid = wifiInfo?.ssid?.removeSurrounding(""")
+                            val ssid = wifiInfo?.ssid?.removeSurrounding("\"")
                             if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
                                 StatusInfoProvider.cacheWifiSsid(appContext, ssid)
                             }
