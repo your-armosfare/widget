@@ -149,8 +149,8 @@ object StatusInfoProvider {
 
         val wifiInfo = transportWifiInfo ?: legacyWifiInfo
 
-        val transportSsid = transportWifiInfo?.ssid?.removeSurrounding(""") ?: ""
-        val legacySsid = legacyWifiInfo?.ssid?.removeSurrounding(""") ?: ""
+        val transportSsid = transportWifiInfo?.ssid?.removeSurrounding("\"") ?: ""
+        val legacySsid = legacyWifiInfo?.ssid?.removeSurrounding("\"") ?: ""
         val cachedSsid = getCachedWifiSsid(context) ?: ""
 
         val resolvedSsid = when {
