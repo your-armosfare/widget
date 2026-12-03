@@ -40,7 +40,7 @@ data class SimStatus(
     val operatorName: String,
     val networkType: String,
     val signalPercent: Int,
-    val level: Int // 0..4 for signal bars icon
+    val level: Int
 )
 
 data class BatteryStatus(
@@ -118,7 +118,7 @@ object StatusInfoProvider {
             true
         }
 
-        val rawSsid = wifiInfo?.ssid?.removeSurrounding(""") ?: ""
+        val rawSsid = wifiInfo?.ssid?.removeSurrounding("\"") ?: ""
         val ssid = when {
             rawSsid.isNotBlank() && rawSsid != "<unknown ssid>" -> rawSsid
             !hasLocationPerm -> "Wi-Fi (потрібен дозвіл гео)"
@@ -141,16 +141,15 @@ object StatusInfoProvider {
 
         val linkSpeed = wifiInfo?.linkSpeed ?: -1
         val rssi = wifiInfo?.rssi ?: -127
-        val signalPct = if (rssi > -127) {
-            @Suppress("DEPRECATION")
-            WifiManager.calculateSignalLevel(rssi, 101).coerceIn(0, 100)
+        val wifiSignalPercent = if (rssi > -127) {
+            ((rssi + 100) * 2).coerceIn(0, 100)
         } else {
             -1
         }
 
         val parts = mutableListOf<String>()
         if (band.isNotEmpty()) parts.add(band)
-        if (signalPct >= 0) parts.add("$signalPct%")
+        if (wifiSignalPercent >= 0) parts.add("$wifiSignalPercent%")
         if (linkSpeed > 0) parts.add("$linkSpeed Мбіт/с")
 
         val subtitle = if (parts.isNotEmpty()) parts.joinToString(" • ") else "Активне з'єднання"
@@ -211,7 +210,6 @@ object StatusInfoProvider {
             val signalStrength = subTm.signalStrength
             val level = (signalStrength?.level ?: 0).coerceIn(0, 4)
 
-            // Calculate granular signal percentage (0..100%) from radio signal strength
             val primaryCell = signalStrength?.cellSignalStrengths?.firstOrNull()
             val signalPercent = when (primaryCell) {
                 is CellSignalStrengthNr -> {
@@ -327,7 +325,6 @@ object StatusInfoProvider {
             }
         }
 
-        // Discharging forecast calculation
         val rawChargeCounter = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
         val remainingMah = when {
             rawChargeCounter > 20_000L -> rawChargeCounter / 1000.0
