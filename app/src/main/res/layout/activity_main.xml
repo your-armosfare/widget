@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_screen"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="Налаштування Pixel UI віджета"
+            android:textColor="@color/pixel_on_surface"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Надайте дозволи нижче, щоб віджет показував назву Wi-Fi та відсоток сигналу операторів у фоні:"
+            android:textColor="@color/pixel_on_surface_variant"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tv_permissions_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/widget_pixel_bg"
+            android:lineSpacingExtra="4dp"
+            android:padding="16dp"
+            android:textColor="@color/pixel_on_surface"
+            android:textSize="13.5sp" />
+
+        <Button
+            android:id="@+id/btn_grant_basic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="1. Дозволити Телефон та Геолокацію" />
+
+        <Button
+            android:id="@+id/btn_grant_bg_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="2. Фонова геолокація («Дозволити завжди»)" />
+
+        <Button
+            android:id="@+id/btn_battery_unrestricted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="3. Робота у фоні без обмежень АКБ" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="Поточні показники:"
+            android:textColor="@color/pixel_on_surface"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tv_live_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/widget_pixel_bg"
+            android:lineSpacingExtra="4dp"
+            android:padding="16dp"
+            android:textColor="@color/pixel_on_surface"
+            android:textSize="13.5sp" />
+
+        <Button
+            android:id="@+id/btn_refresh_now"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Оновити віджет зараз" />
+
+    </LinearLayout>
+</ScrollView>

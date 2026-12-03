@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_pixel_bg">
+
+    <ProgressBar
+        android:id="@+id/pb_battery"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:max="100"
+        android:progress="78"
+        android:progressDrawable="@drawable/battery_progress_drawable" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp">
+
+        <ImageView
+            android:id="@+id/iv_wifi_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="Wi-Fi"
+            android:src="@drawable/ic_wifi"
+            android:tint="@color/pixel_accent_fg" />
+
+        <TextView
+            android:id="@+id/tv_wifi_ssid"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="Home_5G"
+            android:textColor="@color/pixel_on_surface"
+            android:textSize="12.5sp" />
+
+        <LinearLayout
+            android:id="@+id/layout_sim1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/iv_sim1_signal"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="SIM 1"
+                android:src="@drawable/ic_signal_4"
+                android:tint="@color/pixel_on_surface" />
+
+            <TextView
+                android:id="@+id/tv_sim1_name"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_sim1_percent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="88%"
+                android:textColor="@color/pixel_on_surface"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layout_sim2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/iv_sim2_signal"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="SIM 2"
+                android:src="@drawable/ic_signal_3"
+                android:tint="@color/pixel_on_surface" />
+
+            <TextView
+                android:id="@+id/tv_sim2_name"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_sim2_percent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="72%"
+                android:textColor="@color/pixel_on_surface"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/iv_battery_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="АКБ"
+            android:src="@drawable/ic_battery"
+            android:tint="@color/pixel_accent_fg" />
+
+        <TextView
+            android:id="@+id/tv_battery_forecast"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="78% • до 23:15"
+            android:textColor="@color/pixel_on_surface"
+            android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/btn_refresh"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="2dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Оновити"
+            android:padding="5dp"
+            android:src="@drawable/ic_refresh"
+            android:tint="@color/pixel_on_surface_variant" />
+    </LinearLayout>
+</FrameLayout>

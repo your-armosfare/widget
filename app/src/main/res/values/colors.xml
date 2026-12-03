@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pixel_widget_bg">#E8F0FE</color>
+    <color name="pixel_pill_bg">#D3E3FD</color>
+    <color name="pixel_battery_track">#D3E3FD</color>
+    <color name="pixel_battery_fill">#A8C7FA</color>
+    <color name="pixel_on_surface">#1A1C1E</color>
+    <color name="pixel_on_surface_variant">#43474E</color>
+    <color name="pixel_accent_fg">#0B57D0</color>
+    <color name="bg_screen">#F8F9FA</color>
+</resources>
