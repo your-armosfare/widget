@@ -11,6 +11,9 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.net.wifi.WifiInfo
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -27,7 +30,6 @@ object LiveUpdateController {
         initialized = true
         val appContext = context.applicationContext
 
-        // 1. Dynamic Screen ON / OFF receiver (stops 1-min timer immediately when screen turns off)
         val screenFilter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -50,9 +52,40 @@ object LiveUpdateController {
             }
         }, screenFilter)
 
-        // 2. Instant network change listener (Wi-Fi connect/disconnect/RSSI & Mobile Data handoff)
+        val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                val wifiRequest = NetworkRequest.Builder()
+                    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                    .build()
+
+                cm.registerNetworkCallback(
+                    wifiRequest,
+                    object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
+                        override fun onCapabilitiesChanged(
+                            network: Network,
+                            networkCapabilities: NetworkCapabilities
+                        ) {
+                            val wifiInfo = networkCapabilities.transportInfo as? WifiInfo
+                            val ssid = wifiInfo?.ssid?.removeSurrounding(""")
+                            if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
+                                StatusInfoProvider.cacheWifiSsid(appContext, ssid)
+                            }
+                            triggerDebouncedRefresh(appContext)
+                        }
+
+                        override fun onLost(network: Network) {
+                            StatusInfoProvider.clearCachedWifiSsid(appContext)
+                            triggerDebouncedRefresh(appContext)
+                        }
+                    }
+                )
+            } catch (_: Exception) {
+            }
+        }
+
         try {
-            val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     triggerDebouncedRefresh(appContext)
@@ -70,10 +103,8 @@ object LiveUpdateController {
                 }
             })
         } catch (_: Exception) {
-            // Fallback to periodic updates if network callback cannot be registered
         }
 
-        // Start 1-minute cycle immediately if screen is currently interactive
         scheduleNextMinuteIfInteractive(appContext)
     }
 
@@ -85,7 +116,7 @@ object LiveUpdateController {
             scheduleNextMinuteIfInteractive(context)
         }
         debounceRunnable = runnable
-        mainHandler.postDelayed(runnable, 1500L)
+        mainHandler.postDelayed(runnable, 1200L)
     }
 
     fun hasActiveWidgets(context: Context): Boolean {
@@ -111,7 +142,6 @@ object LiveUpdateController {
         val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pendingIntent = getMinutePendingIntent(appContext)
 
-        // ELAPSED_REALTIME (non-wakeup!) ensures the CPU is NEVER woken up during sleep
         val triggerAt = SystemClock.elapsedRealtime() + 55_000L
         alarmManager.setWindow(
             AlarmManager.ELAPSED_REALTIME,

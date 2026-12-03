@@ -156,7 +156,16 @@ class StatusWidgetProvider : AppWidgetProvider() {
             val secondaryTint = ContextCompat.getColor(context, R.color.pixel_on_surface_variant)
             val accentTint = ContextCompat.getColor(context, R.color.pixel_accent_fg)
 
-            // 1. Wi-Fi Section
+            val transparencyPct = StatusInfoProvider.getBackgroundTransparency(context)
+            val bgAlpha = (((100 - transparencyPct) * 255f) / 100f).toInt().coerceIn(0, 255)
+            views.setInt(R.id.iv_widget_bg, "setImageAlpha", bgAlpha)
+
+            if (layoutRes != R.layout.widget_status_compact) {
+                val pillAlpha = (((100 - transparencyPct * 0.65f) * 255f) / 100f).toInt().coerceIn(45, 255)
+                views.setInt(R.id.iv_sim1_bg, "setImageAlpha", pillAlpha)
+                views.setInt(R.id.iv_sim2_bg, "setImageAlpha", pillAlpha)
+            }
+
             when (layoutRes) {
                 R.layout.widget_status_compact -> {
                     views.setTextViewText(R.id.tv_wifi_ssid, snapshot.wifi.compactTitle)
@@ -180,7 +189,6 @@ class StatusWidgetProvider : AppWidgetProvider() {
             val wifiIconColor = if (snapshot.wifi.isConnected) accentTint else secondaryTint
             views.setInt(R.id.iv_wifi_icon, "setColorFilter", wifiIconColor)
 
-            // 2. SIM 1 & SIM 2 Section (signal in %)
             val sim1 = snapshot.sims.getOrNull(0)
             val sim2 = snapshot.sims.getOrNull(1)
 
@@ -219,7 +227,6 @@ class StatusWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.layout_sim2, View.GONE)
             }
 
-            // 3. Battery Section (Pixel progress pill)
             views.setProgressBar(R.id.pb_battery, 100, snapshot.battery.percentage, false)
             val batteryIconRes = if (snapshot.battery.isCharging) {
                 R.drawable.ic_battery_charging
@@ -236,7 +243,6 @@ class StatusWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.tv_battery_forecast, batteryLabel)
 
-            // 4. Click actions
             val refreshIntent = Intent(context, StatusWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH
             }
@@ -249,14 +255,16 @@ class StatusWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.btn_refresh, refreshPending)
             views.setInt(R.id.btn_refresh, "setColorFilter", secondaryTint)
 
-            val openAppIntent = Intent(context, MainActivity::class.java)
-            val openAppPending = PendingIntent.getActivity(
+            val configIntent = Intent(context, WidgetConfigureActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val configPending = PendingIntent.getActivity(
                 context,
                 1,
-                openAppIntent,
+                configIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.widget_root, openAppPending)
+            views.setOnClickPendingIntent(R.id.widget_root, configPending)
 
             return views
         }

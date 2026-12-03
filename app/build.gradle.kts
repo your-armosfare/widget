@@ -11,8 +11,8 @@ android {
         applicationId = "com.nabu.netbatterywidget"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "3.0-pixel-hybrid"
+        versionCode = 5
+        versionName = "5.0-pixel-preview"
     }
 
     buildTypes {

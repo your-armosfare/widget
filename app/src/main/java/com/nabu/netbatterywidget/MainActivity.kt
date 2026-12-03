@@ -15,11 +15,14 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.slider.Slider
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatusSummary: TextView
     private lateinit var tvPreview: TextView
+    private lateinit var tvMainTransparency: TextView
+    private lateinit var sliderMainTransparency: Slider
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -33,6 +36,15 @@ class MainActivity : AppCompatActivity() {
 
         tvStatusSummary = findViewById(R.id.tv_permissions_status)
         tvPreview = findViewById(R.id.tv_live_preview)
+        tvMainTransparency = findViewById(R.id.tv_main_transparency)
+        sliderMainTransparency = findViewById(R.id.slider_main_transparency)
+
+        sliderMainTransparency.addOnChangeListener { _, value, _ ->
+            val pct = value.toInt()
+            tvMainTransparency.text = "Прозорість фону: $pct%"
+            StatusInfoProvider.setBackgroundTransparency(this, pct)
+            StatusWidgetProvider.updateAllWidgets(this)
+        }
 
         findViewById<Button>(R.id.btn_grant_basic).setOnClickListener {
             permissionLauncher.launch(
@@ -76,6 +88,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val currentPct = StatusInfoProvider.getBackgroundTransparency(this)
+        sliderMainTransparency.value = currentPct.toFloat()
+        tvMainTransparency.text = "Прозорість фону: $currentPct%"
         refreshUiAndWidget()
     }
 
@@ -120,9 +135,8 @@ class MainActivity : AppCompatActivity() {
         tvStatusSummary.text = buildString {
             appendLine("• Телефон (SIM / сигнал): ${if (phoneOk) "✅ Надано" else "❌ Не надано"}")
             appendLine("• Геолокація (назва Wi-Fi): ${if (fineOk) "✅ Надано" else "❌ Не надано"}")
-            appendLine("• Фонова геолокація (Wi-Fi у фоні): ${if (bgOk) "✅ Надано" else "⚠️ Рекомендовано"}")
-            appendLine("• Робота без обмежень АКБ: ${if (batOk) "✅ Увімкнено" else "⚠️ Рекомендовано"}")
-            append("• Інтервал: 1 хв (активний екран) + миттєво при зміні мережі")
+            appendLine("• Фонова геолокація (Wi-Fi у фоні): ${if (bgOk) "✅ Надано" else "❌ Потрібно «Завжди»"}")
+            append("• Робота без обмежень АКБ: ${if (batOk) "✅ Увімкнено" else "⚠️ Рекомендовано"}")
         }
 
         val snap = StatusInfoProvider.collect(this)

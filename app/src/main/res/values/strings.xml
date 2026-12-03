@@ -2,5 +2,6 @@
 <resources>
     <string name="app_name">Wi-Fi, Сигнал та АКБ</string>
     <string name="widget_name">Мережа та заряд АКБ</string>
+    <string name="configure_title">Налаштування віджета</string>
     <string name="widget_description">Фірмовий Pixel UI віджет: показує підключений Wi-Fi, рівень сигналу мобільних операторів у відсотках та час, до якого вистачить заряду АКБ.</string>
 </resources>

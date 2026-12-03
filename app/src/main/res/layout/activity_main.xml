@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
@@ -22,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Надайте дозволи нижче, щоб віджет показував назву Wi-Fi та відсоток сигналу операторів у фоні:"
+            android:text="Для відображення назви Wi-Fi у фоні Android вимагає дозвіл «Геолокація → Дозволити завжди» та увімкнений GPS:"
             android:textColor="@color/pixel_on_surface_variant"
             android:textSize="14sp" />
 
@@ -57,6 +58,35 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="3. Робота у фоні без обмежень АКБ" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/widget_pixel_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tv_main_transparency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Прозорість фону: 15%"
+                android:textColor="@color/pixel_on_surface"
+                android:textSize="15sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_main_transparency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:stepSize="5.0"
+                android:value="15.0"
+                android:valueFrom="0.0"
+                android:valueTo="100.0"
+                app:labelBehavior="gone" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"

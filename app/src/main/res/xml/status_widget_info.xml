@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.nabu.netbatterywidget.WidgetConfigureActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_status"
     android:minWidth="110dp"
@@ -8,8 +9,11 @@
     android:minResizeHeight="48dp"
     android:maxResizeWidth="500dp"
     android:maxResizeHeight="400dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_status_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

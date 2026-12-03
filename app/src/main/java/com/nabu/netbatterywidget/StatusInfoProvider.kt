@@ -65,6 +65,41 @@ object StatusInfoProvider {
     private const val KEY_LAST_PCT = "last_pct"
     private const val KEY_LAST_PCT_TIME = "last_pct_time"
     private const val KEY_HIST_MA = "hist_drain_ma"
+    private const val KEY_CACHED_WIFI_SSID = "cached_wifi_ssid"
+    private const val KEY_BG_TRANSPARENCY = "bg_transparency_pct"
+
+    fun cacheWifiSsid(context: Context, ssid: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_CACHED_WIFI_SSID, ssid)
+            .apply()
+    }
+
+    fun clearCachedWifiSsid(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_CACHED_WIFI_SSID)
+            .apply()
+    }
+
+    private fun getCachedWifiSsid(context: Context): String? {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_CACHED_WIFI_SSID, null)
+            ?.takeIf { it.isNotBlank() && it != "<unknown ssid>" }
+    }
+
+    fun getBackgroundTransparency(context: Context): Int {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_BG_TRANSPARENCY, 15)
+            .coerceIn(0, 100)
+    }
+
+    fun setBackgroundTransparency(context: Context, transparencyPercent: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_BG_TRANSPARENCY, transparencyPercent.coerceIn(0, 100))
+            .apply()
+    }
 
     fun collect(context: Context): DeviceWidgetSnapshot {
         val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -79,6 +114,7 @@ object StatusInfoProvider {
     private fun getWifiStatus(context: Context): WifiStatus {
         val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         if (!wifiManager.isWifiEnabled) {
+            clearCachedWifiSsid(context)
             return WifiStatus(
                 title = "Wi-Fi вимкнено",
                 compactTitle = "Вимкнено",
@@ -93,6 +129,7 @@ object StatusInfoProvider {
         val isWifiConnected = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
 
         if (!isWifiConnected) {
+            clearCachedWifiSsid(context)
             return WifiStatus(
                 title = "Wi-Fi не підключено",
                 compactTitle = "Немає Wi-Fi",
@@ -101,15 +138,45 @@ object StatusInfoProvider {
             )
         }
 
-        val wifiInfo: WifiInfo? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            (caps?.transportInfo as? WifiInfo) ?: @Suppress("DEPRECATION") wifiManager.connectionInfo
+        val transportWifiInfo: WifiInfo? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            caps?.transportInfo as? WifiInfo
         } else {
-            @Suppress("DEPRECATION") wifiManager.connectionInfo
+            null
         }
 
-        val hasLocationPerm = ContextCompat.checkSelfPermission(
+        @Suppress("DEPRECATION")
+        val legacyWifiInfo: WifiInfo? = wifiManager.connectionInfo
+
+        val wifiInfo = transportWifiInfo ?: legacyWifiInfo
+
+        val transportSsid = transportWifiInfo?.ssid?.removeSurrounding(""") ?: ""
+        val legacySsid = legacyWifiInfo?.ssid?.removeSurrounding(""") ?: ""
+        val cachedSsid = getCachedWifiSsid(context) ?: ""
+
+        val resolvedSsid = when {
+            transportSsid.isNotBlank() && transportSsid != "<unknown ssid>" -> {
+                cacheWifiSsid(context, transportSsid)
+                transportSsid
+            }
+            legacySsid.isNotBlank() && legacySsid != "<unknown ssid>" -> {
+                cacheWifiSsid(context, legacySsid)
+                legacySsid
+            }
+            cachedSsid.isNotBlank() -> cachedSsid
+            else -> ""
+        }
+
+        val hasFinePerm = ContextCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
+
+        val hasBgPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
 
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val isLocationEnabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -118,20 +185,17 @@ object StatusInfoProvider {
             true
         }
 
-        val rawSsid = wifiInfo?.ssid?.removeSurrounding("\"") ?: ""
         val ssid = when {
-            rawSsid.isNotBlank() && rawSsid != "<unknown ssid>" -> rawSsid
-            !hasLocationPerm -> "Wi-Fi (потрібен дозвіл гео)"
-            !isLocationEnabled -> "Wi-Fi (увімкніть Гео)"
+            resolvedSsid.isNotBlank() -> resolvedSsid
+            !hasFinePerm -> "Wi-Fi (дайте дозвіл Гео)"
+            !hasBgPerm -> "Wi-Fi (дайте Гео «Завжди»)"
+            !isLocationEnabled -> "Wi-Fi (увімкніть GPS)"
             else -> "Wi-Fi підключено"
         }
 
-        val compactSsid = when {
-            rawSsid.isNotBlank() && rawSsid != "<unknown ssid>" -> rawSsid
-            else -> "Wi-Fi"
-        }
+        val compactSsid = if (resolvedSsid.isNotBlank()) resolvedSsid else "Wi-Fi"
 
-        val freq = wifiInfo?.frequency ?: 0
+        val freq = (legacyWifiInfo?.frequency ?: 0).takeIf { it > 0 } ?: (wifiInfo?.frequency ?: 0)
         val band = when {
             freq in 2400..2500 -> "2.4 ГГц"
             freq in 4900..5900 -> "5 ГГц"
@@ -139,17 +203,18 @@ object StatusInfoProvider {
             else -> ""
         }
 
-        val linkSpeed = wifiInfo?.linkSpeed ?: -1
-        val rssi = wifiInfo?.rssi ?: -127
-        val wifiSignalPercent = if (rssi > -127) {
-            ((rssi + 100) * 2).coerceIn(0, 100)
+        val linkSpeed = (legacyWifiInfo?.linkSpeed ?: -1).takeIf { it > 0 } ?: (wifiInfo?.linkSpeed ?: -1)
+        val rssi = (legacyWifiInfo?.rssi ?: -127).takeIf { it > -127 } ?: (wifiInfo?.rssi ?: -127)
+        val signalPct = if (rssi > -127) {
+            @Suppress("DEPRECATION")
+            WifiManager.calculateSignalLevel(rssi, 101).coerceIn(0, 100)
         } else {
             -1
         }
 
         val parts = mutableListOf<String>()
         if (band.isNotEmpty()) parts.add(band)
-        if (wifiSignalPercent >= 0) parts.add("$wifiSignalPercent%")
+        if (signalPct >= 0) parts.add("$signalPct%")
         if (linkSpeed > 0) parts.add("$linkSpeed Мбіт/с")
 
         val subtitle = if (parts.isNotEmpty()) parts.joinToString(" • ") else "Активне з'єднання"
