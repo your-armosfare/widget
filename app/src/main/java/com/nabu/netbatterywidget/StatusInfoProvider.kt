@@ -40,6 +40,7 @@ data class SimStatus(
     val operatorName: String,
     val networkType: String,
     val signalPercent: Int,
+    val signalDbm: Int?,
     val level: Int
 )
 
@@ -240,6 +241,7 @@ object StatusInfoProvider {
                     operatorName = "Надайте дозвіл «Телефон»",
                     networkType = "",
                     signalPercent = 0,
+                    signalDbm = null,
                     level = 0
                 )
             )
@@ -261,6 +263,7 @@ object StatusInfoProvider {
                     operatorName = "SIM-карти не знайдено",
                     networkType = "",
                     signalPercent = 0,
+                    signalDbm = null,
                     level = 0
                 )
             )
@@ -274,34 +277,6 @@ object StatusInfoProvider {
 
             val signalStrength = subTm.signalStrength
             val level = (signalStrength?.level ?: 0).coerceIn(0, 4)
-
-            val primaryCell = signalStrength?.cellSignalStrengths?.firstOrNull()
-            val signalPercent = when (primaryCell) {
-                is CellSignalStrengthNr -> {
-                    val rsrp = primaryCell.ssRsrp
-                    if (rsrp in -140..-44) mapRangeToPercent(rsrp, -125, -80) else level * 25
-                }
-                is CellSignalStrengthLte -> {
-                    val rsrp = primaryCell.rsrp
-                    if (rsrp in -140..-44) mapRangeToPercent(rsrp, -122, -78) else level * 25
-                }
-                is CellSignalStrengthWcdma -> {
-                    val dbm = primaryCell.dbm
-                    if (dbm in -120..-24) mapRangeToPercent(dbm, -113, -65) else level * 25
-                }
-                is CellSignalStrengthGsm -> {
-                    val dbm = primaryCell.dbm
-                    if (dbm in -120..-24) mapRangeToPercent(dbm, -113, -65) else level * 25
-                }
-                is CellSignalStrengthCdma -> {
-                    val dbm = primaryCell.dbm
-                    if (dbm in -120..-24) mapRangeToPercent(dbm, -110, -70) else level * 25
-                }
-                else -> {
-                    val dbm = primaryCell?.dbm ?: Int.MAX_VALUE
-                    if (dbm in -135..-45) mapRangeToPercent(dbm, -120, -75) else level * 25
-                }
-            }.coerceIn(0, 100)
 
             val netType = try {
                 when (subTm.dataNetworkType) {
@@ -321,20 +296,91 @@ object StatusInfoProvider {
                 ""
             }
 
+            val cells = signalStrength?.cellSignalStrengths.orEmpty()
+            val primaryCell = when (netType) {
+                "5G" -> cells.filterIsInstance<CellSignalStrengthNr>().maxByOrNull { it.ssRsrp }
+                    ?: cells.filterIsInstance<CellSignalStrengthLte>().maxByOrNull { it.rsrp }
+                "4G" -> cells.filterIsInstance<CellSignalStrengthLte>().maxByOrNull { it.rsrp }
+                "3G" -> cells.filterIsInstance<CellSignalStrengthWcdma>().maxByOrNull { it.dbm }
+                "2G" -> cells.filterIsInstance<CellSignalStrengthGsm>().maxByOrNull { it.dbm }
+                else -> null
+            } ?: cells.firstOrNull()
+
+            val (rawPercent, signalDbm) = when (primaryCell) {
+                is CellSignalStrengthNr -> {
+                    val rsrp = primaryCell.ssRsrp
+                    if (rsrp in -140..-44) {
+                        mapAndroidSignalPercent(rsrp, -125, -100, -85) to rsrp
+                    } else {
+                        (level * 25) to null
+                    }
+                }
+                is CellSignalStrengthLte -> {
+                    val rsrp = primaryCell.rsrp
+                    if (rsrp in -140..-44) {
+                        mapAndroidSignalPercent(rsrp, -122, -98, -85) to rsrp
+                    } else {
+                        (level * 25) to null
+                    }
+                }
+                is CellSignalStrengthWcdma -> {
+                    val dbm = primaryCell.dbm
+                    if (dbm in -120..-24) {
+                        mapAndroidSignalPercent(dbm, -113, -89, -70) to dbm
+                    } else {
+                        (level * 25) to null
+                    }
+                }
+                is CellSignalStrengthGsm -> {
+                    val dbm = primaryCell.dbm
+                    if (dbm in -120..-24) {
+                        mapAndroidSignalPercent(dbm, -113, -89, -70) to dbm
+                    } else {
+                        (level * 25) to null
+                    }
+                }
+                is CellSignalStrengthCdma -> {
+                    val dbm = primaryCell.dbm
+                    if (dbm in -120..-24) {
+                        mapAndroidSignalPercent(dbm, -110, -88, -72) to dbm
+                    } else {
+                        (level * 25) to null
+                    }
+                }
+                else -> {
+                    val dbm = primaryCell?.dbm ?: Int.MAX_VALUE
+                    if (dbm in -135..-45) {
+                        mapAndroidSignalPercent(dbm, -120, -96, -78) to dbm
+                    } else {
+                        (level * 25) to null
+                    }
+                }
+            }
+
             SimStatus(
                 slotNumber = sub.simSlotIndex + 1,
                 operatorName = carrier,
                 networkType = netType,
-                signalPercent = signalPercent,
+                signalPercent = rawPercent.coerceIn(0, 100),
+                signalDbm = signalDbm,
                 level = level
             )
         }
     }
 
-    private fun mapRangeToPercent(value: Int, minVal: Int, maxVal: Int): Int {
+    private fun mapAndroidSignalPercent(
+        value: Int,
+        minVal: Int,
+        fullBarsThreshold: Int,
+        maxVal: Int
+    ): Int {
         if (value <= minVal) return 0
         if (value >= maxVal) return 100
-        return (((value - minVal).toFloat() / (maxVal - minVal).toFloat()) * 100f).roundToInt()
+        return if (value <= fullBarsThreshold) {
+            (((value - minVal).toFloat() / (fullBarsThreshold - minVal).toFloat()) * 78f).roundToInt()
+        } else {
+            78 + (((value - fullBarsThreshold).toFloat() / (maxVal - fullBarsThreshold).toFloat()) * 22f).roundToInt()
+        }
     }
 
     private fun getBatteryStatus(context: Context): BatteryStatus {
