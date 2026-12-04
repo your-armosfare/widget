@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.slider.Slider
@@ -26,6 +27,9 @@ class WidgetConfigureActivity : AppCompatActivity() {
 
         val tvValue = findViewById<TextView>(R.id.tv_transparency_value)
         val slider = findViewById<Slider>(R.id.slider_transparency)
+        val cbShowWifi = findViewById<MaterialCheckBox>(R.id.cb_show_wifi)
+        val cbShowSims = findViewById<MaterialCheckBox>(R.id.cb_show_sims)
+        val cbShowBattery = findViewById<MaterialCheckBox>(R.id.cb_show_battery)
         val cbHideIcon = findViewById<MaterialCheckBox>(R.id.cb_hide_app_icon)
 
         val currentPct = StatusInfoProvider.getBackgroundTransparency(this)
@@ -38,6 +42,26 @@ class WidgetConfigureActivity : AppCompatActivity() {
             StatusInfoProvider.setBackgroundTransparency(this, pct)
             StatusWidgetProvider.updateAllWidgets(this)
         }
+
+        cbShowWifi.isChecked = StatusInfoProvider.isWifiBarVisible(this)
+        cbShowSims.isChecked = StatusInfoProvider.isSimsBarVisible(this)
+        cbShowBattery.isChecked = StatusInfoProvider.isBatteryBarVisible(this)
+
+        val onBarToggle: (MaterialCheckBox, (Boolean) -> Unit) -> Unit = { box, saver ->
+            box.setOnCheckedChangeListener { _, isChecked ->
+                if (!isChecked && !cbShowWifi.isChecked && !cbShowSims.isChecked && !cbShowBattery.isChecked) {
+                    box.isChecked = true
+                    Toast.makeText(this, "Залиште увімкненим хоча б один блок", Toast.LENGTH_SHORT).show()
+                    return@setOnCheckedChangeListener
+                }
+                saver(isChecked)
+                StatusWidgetProvider.updateAllWidgets(this)
+            }
+        }
+
+        onBarToggle(cbShowWifi) { StatusInfoProvider.setWifiBarVisible(this, it) }
+        onBarToggle(cbShowSims) { StatusInfoProvider.setSimsBarVisible(this, it) }
+        onBarToggle(cbShowBattery) { StatusInfoProvider.setBatteryBarVisible(this, it) }
 
         cbHideIcon.isChecked = StatusInfoProvider.isLauncherIconHidden(this)
         cbHideIcon.setOnCheckedChangeListener { _, isChecked ->
