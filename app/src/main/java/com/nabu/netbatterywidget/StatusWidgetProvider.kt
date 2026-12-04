@@ -125,19 +125,20 @@ class StatusWidgetProvider : AppWidgetProvider() {
 
                 val sizeMap = mapOf(
                     SizeF(110f, 50f) to compact1Row,
-                    SizeF(230f, 50f) to compact1Row,
-                    SizeF(110f, 110f) to narrow2Col,
-                    SizeF(230f, 110f) to standard4x2,
-                    SizeF(230f, 195f) to expandedLarge
+                    SizeF(260f, 50f) to compact1Row,
+                    SizeF(110f, 145f) to narrow2Col,
+                    SizeF(205f, 145f) to narrow2Col,
+                    SizeF(275f, 145f) to standard4x2,
+                    SizeF(275f, 230f) to expandedLarge
                 )
                 appWidgetManager.updateAppWidget(appWidgetId, RemoteViews(sizeMap))
             } else {
-                val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-                val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+                val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
+                val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 130)
                 val layoutRes = when {
                     minH < 95 -> R.layout.widget_status_compact
-                    minW < 210 -> R.layout.widget_status_narrow
-                    minH >= 195 -> R.layout.widget_status_expanded
+                    minW < 250 -> R.layout.widget_status_narrow
+                    minH >= 215 -> R.layout.widget_status_expanded
                     else -> R.layout.widget_status
                 }
                 val views = buildRemoteViews(context, layoutRes, snapshot)
@@ -189,6 +190,9 @@ class StatusWidgetProvider : AppWidgetProvider() {
             val wifiIconColor = if (snapshot.wifi.isConnected) accentTint else secondaryTint
             views.setInt(R.id.iv_wifi_icon, "setColorFilter", wifiIconColor)
 
+            val showDbmInSignal = layoutRes == R.layout.widget_status ||
+                layoutRes == R.layout.widget_status_expanded
+
             val sim1 = snapshot.sims.getOrNull(0)
             val sim2 = snapshot.sims.getOrNull(1)
 
@@ -202,8 +206,13 @@ class StatusWidgetProvider : AppWidgetProvider() {
                         sim1.operatorName
                     }
                 }
+                val sim1SignalText = if (showDbmInSignal && sim1.signalDbm != null) {
+                    "${sim1.signalPercent}% (${sim1.signalDbm} дБм)"
+                } else {
+                    "${sim1.signalPercent}%"
+                }
                 views.setTextViewText(R.id.tv_sim1_name, sim1Label)
-                views.setTextViewText(R.id.tv_sim1_percent, "${sim1.signalPercent}%")
+                views.setTextViewText(R.id.tv_sim1_percent, sim1SignalText)
                 views.setImageViewResource(R.id.iv_sim1_signal, getSignalDrawable(sim1.level))
                 views.setInt(R.id.iv_sim1_signal, "setColorFilter", primaryTint)
             }
@@ -219,8 +228,13 @@ class StatusWidgetProvider : AppWidgetProvider() {
                         sim2.operatorName
                     }
                 }
+                val sim2SignalText = if (showDbmInSignal && sim2.signalDbm != null) {
+                    "${sim2.signalPercent}% (${sim2.signalDbm} дБм)"
+                } else {
+                    "${sim2.signalPercent}%"
+                }
                 views.setTextViewText(R.id.tv_sim2_name, sim2Label)
-                views.setTextViewText(R.id.tv_sim2_percent, "${sim2.signalPercent}%")
+                views.setTextViewText(R.id.tv_sim2_percent, sim2SignalText)
                 views.setImageViewResource(R.id.iv_sim2_signal, getSignalDrawable(sim2.level))
                 views.setInt(R.id.iv_sim2_signal, "setColorFilter", primaryTint)
             } else {
