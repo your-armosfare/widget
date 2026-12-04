@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.slider.Slider
 
 class WidgetConfigureActivity : AppCompatActivity() {
@@ -25,6 +26,7 @@ class WidgetConfigureActivity : AppCompatActivity() {
 
         val tvValue = findViewById<TextView>(R.id.tv_transparency_value)
         val slider = findViewById<Slider>(R.id.slider_transparency)
+        val cbHideIcon = findViewById<MaterialCheckBox>(R.id.cb_hide_app_icon)
 
         val currentPct = StatusInfoProvider.getBackgroundTransparency(this)
         slider.value = currentPct.toFloat()
@@ -35,6 +37,11 @@ class WidgetConfigureActivity : AppCompatActivity() {
             tvValue.text = formatTransparencyLabel(pct)
             StatusInfoProvider.setBackgroundTransparency(this, pct)
             StatusWidgetProvider.updateAllWidgets(this)
+        }
+
+        cbHideIcon.isChecked = StatusInfoProvider.isLauncherIconHidden(this)
+        cbHideIcon.setOnCheckedChangeListener { _, isChecked ->
+            StatusInfoProvider.setLauncherIconHidden(this, isChecked)
         }
 
         findViewById<Button>(R.id.btn_preset_0).setOnClickListener {
