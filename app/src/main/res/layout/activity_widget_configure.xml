@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-medium"
-        android:text="Вигляд віджета (Pixel UI)"
+        android:text="NetBat widget"
         android:textColor="@color/pixel_on_surface"
         android:textSize="20sp" />
 
@@ -86,10 +86,27 @@
             android:textSize="12sp" />
     </LinearLayout>
 
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/cb_hide_app_icon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Сховати іконку додатка з меню"
+        android:textColor="@color/pixel_on_surface"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="32dp"
+        android:text="Налаштування залишаться доступними при натисканні на сам віджет"
+        android:textColor="@color/pixel_on_surface_variant"
+        android:textSize="12sp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="16dp"
         android:gravity="end"
         android:orientation="horizontal">
 
