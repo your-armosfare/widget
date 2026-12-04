@@ -122,7 +122,47 @@ object StatusInfoProvider {
             .putInt(KEY_BG_TRANSPARENCY, transparencyPercent.coerceIn(0, 100))
             .apply()
     }
+private const val KEY_SHOW_WIFI = "show_bar_wifi"
+    private const val KEY_SHOW_SIMS = "show_bar_sims"
+    private const val KEY_SHOW_BATTERY = "show_bar_battery"
 
+    fun isWifiBarVisible(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SHOW_WIFI, true)
+    }
+
+    fun setWifiBarVisible(context: Context, visible: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_SHOW_WIFI, visible)
+            .apply()
+    }
+
+    fun isSimsBarVisible(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SHOW_SIMS, true)
+    }
+
+    fun setSimsBarVisible(context: Context, visible: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_SHOW_SIMS, visible)
+            .apply()
+    }
+
+    fun isBatteryBarVisible(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SHOW_BATTERY, true)
+    }
+
+    fun setBatteryBarVisible(context: Context, visible: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_SHOW_BATTERY, visible)
+            .apply()
+    }
+    
+    
     fun collect(context: Context): DeviceWidgetSnapshot {
         val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
         return DeviceWidgetSnapshot(
