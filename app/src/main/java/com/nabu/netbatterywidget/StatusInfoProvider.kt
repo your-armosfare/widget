@@ -27,6 +27,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import android.content.ComponentName
 
 data class WifiStatus(
     val title: String,
@@ -95,6 +96,26 @@ object StatusInfoProvider {
             .coerceIn(0, 100)
     }
 
+    fun isLauncherIconHidden(context: Context): Boolean {
+        val component = ComponentName(context, "com.nabu.netbatterywidget.LauncherAlias")
+        val state = context.packageManager.getComponentEnabledSetting(component)
+        return state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+    }
+
+    fun setLauncherIconHidden(context: Context, hide: Boolean) {
+        val component = ComponentName(context, "com.nabu.netbatterywidget.LauncherAlias")
+        val newState = if (hide) {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        }
+        context.packageManager.setComponentEnabledSetting(
+            component,
+            newState,
+            PackageManager.DONT_KILL_APP
+        )
+    }
+    
     fun setBackgroundTransparency(context: Context, transparencyPercent: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
