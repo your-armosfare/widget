@@ -158,6 +158,16 @@ class StatusWidgetProvider : AppWidgetProvider() {
             val accentTint = ContextCompat.getColor(context, R.color.pixel_accent_fg)
 
             val transparencyPct = StatusInfoProvider.getBackgroundTransparency(context)
+            val showWifi = StatusInfoProvider.isWifiBarVisible(context)
+            val showSims = StatusInfoProvider.isSimsBarVisible(context)
+            val showBattery = StatusInfoProvider.isBatteryBarVisible(context)
+
+            views.setViewVisibility(R.id.layout_wifi, if (showWifi) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.layout_battery, if (showBattery) View.VISIBLE else View.GONE)
+            if (layoutRes == R.layout.widget_status_compact) {
+                views.setViewVisibility(R.id.pb_battery, if (showBattery) View.VISIBLE else View.GONE)
+            }
+            
             val bgAlpha = (((100 - transparencyPct) * 255f) / 100f).toInt().coerceIn(0, 255)
             views.setInt(R.id.iv_widget_bg, "setImageAlpha", bgAlpha)
 
@@ -196,7 +206,8 @@ class StatusWidgetProvider : AppWidgetProvider() {
             val sim1 = snapshot.sims.getOrNull(0)
             val sim2 = snapshot.sims.getOrNull(1)
 
-            if (sim1 != null) {
+            if (showSims && sim1 != null) {
+                views.setViewVisibility(R.id.layout_sim1, View.VISIBLE)
                 val sim1Label = when (layoutRes) {
                     R.layout.widget_status_compact,
                     R.layout.widget_status_narrow -> sim1.operatorName
@@ -215,9 +226,11 @@ class StatusWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tv_sim1_percent, sim1SignalText)
                 views.setImageViewResource(R.id.iv_sim1_signal, getSignalDrawable(sim1.level))
                 views.setInt(R.id.iv_sim1_signal, "setColorFilter", primaryTint)
+            } else {
+                views.setViewVisibility(R.id.layout_sim1, View.GONE)
             }
 
-            if (sim2 != null) {
+            if (showSims && sim2 != null) {
                 views.setViewVisibility(R.id.layout_sim2, View.VISIBLE)
                 val sim2Label = when (layoutRes) {
                     R.layout.widget_status_compact,
@@ -240,7 +253,7 @@ class StatusWidgetProvider : AppWidgetProvider() {
             } else {
                 views.setViewVisibility(R.id.layout_sim2, View.GONE)
             }
-
+            
             views.setProgressBar(R.id.pb_battery, 100, snapshot.battery.percentage, false)
             val batteryIconRes = if (snapshot.battery.isCharging) {
                 R.drawable.ic_battery_charging
